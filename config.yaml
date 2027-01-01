@@ -5,8 +5,52 @@ model_list:
       api_key: os.environ/PROXYAPI_API_KEY
       api_base: os.environ/PROXYAPI_BASE_URL
 
+  # D1 «Научный текст»: effort-модели Perplexity Agent API через адаптер adapters/perplexity_agent.py
+  - model_name: fast
+    litellm_params:
+      model: perplexity_agent/fast
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+  - model_name: low
+    litellm_params:
+      model: perplexity_agent/low
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+  - model_name: medium
+    litellm_params:
+      model: perplexity_agent/medium
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+  - model_name: high
+    litellm_params:
+      model: perplexity_agent/high
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+  - model_name: xhigh
+    litellm_params:
+      model: perplexity_agent/xhigh
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+  - model_name: ultra
+    litellm_params:
+      model: perplexity_agent/ultra
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+  # Любое другое имя (например openai/gpt-6.2-sol) уходит в Agent API как id модели
+  - model_name: "*"
+    litellm_params:
+      model: perplexity_agent/*
+      api_key: os.environ/PERPLEXITY_API_KEY
+      api_base: os.environ/PERPLEXITY_AGENT_URL
+
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
+  # Ключи без БД: master key + отдельный ключ D1 (Postgres на хостинге нет)
+  custom_auth: adapters.custom_auth.user_api_key_auth
 
 litellm_settings:
   num_retries: 0
+  request_timeout: 180
+  custom_provider_map:
+    - provider: perplexity_agent
+      custom_handler: adapters.perplexity_agent.handler

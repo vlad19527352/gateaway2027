@@ -311,6 +311,34 @@ litellm --config config.yaml --port 4000</pre>
     Проверка живости: <code>GET http://127.0.0.1:4000/health/liveliness</code>.</p>
   </div>
 
+  <h2><span class="n">7.1</span>Боевой шлюз: хостинг Reg.ru</h2>
+  <div class="card">
+    <p class="note">Рабочий адрес: <code>https://llm.ушаковсветло.рф</code> — виртуальный
+    хостинг Reg.ru, сайт с обработчиком Python 3.14 (Passenger), сертификат Let's Encrypt.
+    Через него работает ассистент D1 «Научный текст».</p>
+    <ul>
+      <li><b>Passenger вместо службы.</b> Фоновые процессы хостинг убивает после отключения
+        SSH, поэтому входная точка — <code>passenger_wsgi.py</code> в корне сайта: он
+        перезапускает себя интерпретатором venv <code>~/litellm-env</code>.</li>
+      <li><b>Конфиг грузится вручную.</b> Passenger не запускает ASGI-lifespan, поэтому
+        <code>proxy_server.initialize(config=...)</code> вызывается прямо в
+        <code>passenger_wsgi.py</code>; мост <code>a2wsgi</code> отдаёт FastAPI как WSGI.
+        Стриминг при этом не буферизуется: первый чанк приходит через ~2 с.</li>
+      <li><b>Ключи без Postgres.</b> Виртуальные ключи LiteLLM требуют базу данных, которой
+        на хостинге нет, поэтому <code>general_settings.custom_auth</code> проверяет
+        <code>LITELLM_MASTER_KEY</code> и отдельный <code>D1_API_KEY</code> за постоянное
+        время. Отзыв — удаление строки из <code>.env</code> и перезапуск Passenger.</li>
+      <li><b>Адаптер Perplexity Agent API.</b> <code>perplexity_agent/*</code>: имена
+        <code>fast/low/medium/high/xhigh/ultra</code> уходят как <code>effort</code>,
+        любое другое имя — как <code>model</code> (catch-all). Usage и стоимость приходят
+        в ответе, <code>temperature</code> игнорируется.</li>
+      <li><b>CORS.</b> <code>LITELLM_CORS_ORIGINS</code> — только GitHub Pages
+        (<code>https://vlad19527352.github.io</code>) и локальная разработка.</li>
+      <li><b>Старый PHP-прокси отключён:</b> правила <code>^v1/</code> в <code>.htaccess</code>
+        закомментированы, <code>client_token</code> очищен.</li>
+    </ul>
+  </div>
+
   <h2><span class="n">8</span>Что важно понять</h2>
   <div class="card">
     <ul>
@@ -328,6 +356,13 @@ litellm --config config.yaml --port 4000</pre>
         слишком маленький лимит даёт пустой ответ при коде 200.</li>
       <li><b>Стоимость видна в ответе</b> (<code>cost</code>, <code>cost_rub</code>) —
         это позволяет считать расходы без отдельного прайса на стороне клиента.</li>
+      <li><b>Виртуальные ключи LiteLLM требуют Postgres.</b> Без базы данных
+        <code>/key/generate</code> не работает, а запрос без ключа получает
+        <code>400 no_db_connection</code> вместо <code>401</code>. На хостинге без БД
+        ключи проверяет <code>custom_auth</code>.</li>
+      <li><b><code>request_timeout</code> не доходит до custom-провайдера:</b> адаптер
+        берёт свой таймаут (180 с) и сам возвращает <code>504</code> при молчании
+        Agent API.</li>
     </ul>
   </div>
 </div>
