@@ -15,7 +15,8 @@
   SSE Agent API → OpenAI-чанки, usage и стоимость в ответе).
 - `adapters/custom_auth.py` — проверка ключей без Postgres: master key и `D1_API_KEY`.
 - `deploy/` — файлы выкладки на хостинг: `passenger_wsgi.py` (точка входа
-  Passenger), `make_env.py` (сборка `.env`), `make_d1_key.py` (генерация ключа D1).
+  Passenger), `prod_config.yaml` (конфиг боевого шлюза без учебного маршрута),
+  `make_env.py` (сборка `.env`), `make_d1_key.py` (генерация ключа D1).
 - `tests/mock_agent_api.py` — мок Perplexity Agent API для локальных проверок.
 - `tests/config.test.yaml` — конфиг шлюза для тестов (указывает на мок).
 - `tests/test_adapter.py` — проверка адаптера через LiteLLM (11 проверок).
