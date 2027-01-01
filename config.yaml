@@ -1,0 +1,12 @@
+model_list:
+  - model_name: support-external
+    litellm_params:
+      model: openai/openai/gpt-6-luna
+      api_key: os.environ/PROXYAPI_API_KEY
+      api_base: os.environ/PROXYAPI_BASE_URL
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+litellm_settings:
+  num_retries: 0
